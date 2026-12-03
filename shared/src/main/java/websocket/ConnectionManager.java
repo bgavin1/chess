@@ -25,4 +25,8 @@ public class ConnectionManager {
         }
     }
 
+    public Set<Connection> getConnections(Integer gameID) {
+        return connections.get(gameID);
+    }
+
 }
