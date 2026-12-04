@@ -1,5 +1,6 @@
 package service;
 
+import chess.ChessGame;
 import dataaccess.AuthDAO;
 import dataaccess.GameDAO;
 import model.*;
@@ -118,6 +119,10 @@ public class GameService {
             throw new BadRequestException("Error: bad request");
         }
         return gameObject.getGame(gameID);
+    }
+
+    public void updateGame(GameData game) {
+        gameObject.updateGame(game);
     }
 
 }
