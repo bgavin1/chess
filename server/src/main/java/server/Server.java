@@ -13,6 +13,7 @@ import dataaccess.sql.MySqlAuthDAO;
 import dataaccess.sql.MySqlDataAccess;
 import dataaccess.sql.MySqlGameDAO;
 import dataaccess.sql.MySqlUserDAO;
+import websocket.ConnectionManager;
 import websocket.WebSocketHandler;
 
 import java.sql.SQLException;
@@ -26,7 +27,8 @@ public class Server {
     private final MySqlGameDAO mySqlGameDAO = new MySqlGameDAO();
     private final MySqlUserDAO mySqlUserDAO = new MySqlUserDAO();
     private final MySqlAuthDAO mySqlAuthDAO = new MySqlAuthDAO();
-    private final WebSocketHandler webSocketHandler = new WebSocketHandler();
+    private final ConnectionManager connectionManager;
+    private final WebSocketHandler webSocketHandler;
 
 
     public Server() {
@@ -38,6 +40,9 @@ public class Server {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
         userService = new UserService(mySqlUserDAO, mySqlAuthDAO);
         gameService = new GameService(mySqlGameDAO, mySqlAuthDAO);
+        connectionManager = new ConnectionManager();
+        webSocketHandler = new WebSocketHandler(gameService, connectionManager);
+
 
         // Register your endpoints and exception handlers here.
         javalin.ws("/ws", ws -> {

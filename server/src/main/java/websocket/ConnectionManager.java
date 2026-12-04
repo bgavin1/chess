@@ -1,7 +1,6 @@
 package websocket;
 
-import io.javalin.websocket.WsContext;
-
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -26,7 +25,8 @@ public class ConnectionManager {
     }
 
     public Set<Connection> getConnections(Integer gameID) {
-        return connections.get(gameID);
-    }
+            return connections.getOrDefault(gameID, Collections.emptySet());
+        }
+
 
 }

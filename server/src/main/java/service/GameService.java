@@ -105,4 +105,19 @@ public class GameService {
         }
     }
 
+    public AuthData getAuthenticatedUser(String authToken) {
+        if (authObject.getAuth(authToken) == null) {
+            throw new UnauthorizedException("Error: unauthorized");
+        } else {
+            return authObject.getAuth(authToken);
+        }
+    }
+
+    public GameData getGame(Integer gameID) {
+        if (gameObject.getGame(gameID) == null) {
+            throw new BadRequestException("Error: bad request");
+        }
+        return gameObject.getGame(gameID);
+    }
+
 }

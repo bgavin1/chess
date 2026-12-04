@@ -22,15 +22,14 @@ public class ServerMessage {
         NOTIFICATION
     }
 
-    public ServerMessage(ServerMessageType type) {
-        this.serverMessageType = type;
-    }
 
+    //LOAD GAME server message
     public ServerMessage(ServerMessageType type, ChessGame game) {
         this.serverMessageType = type;
         this.game = game;
     }
 
+    //NOTIFICATION or ERROR server message
     public ServerMessage(ServerMessageType type, String text) {
         this.serverMessageType = type;
         if (type == ServerMessageType.NOTIFICATION) {
