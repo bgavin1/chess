@@ -143,16 +143,15 @@ public class WebSocketHandler {
             AuthData myAuth = gameService.getAuthenticatedUser(command.getAuthToken());
             GameData myGame = gameService.getGame(command.getGameID());
             if (myAuth.username().equals(myGame.whiteUsername()) || myAuth.username().equals(myGame.blackUsername())) {
-                myGame.game().endGame();
-                gameService.updateGame(myGame);
-                Set<Connection> existingConnections = connectionManager.getConnections(myGame.gameID());
-                ServerMessage resignNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
-                        myAuth.username() + " has resigned.");
-                String resignJson = new Gson().toJson(resignNotification);
-                for (Connection connection : existingConnections) {
-                    if (!connection.wsContext().equals(messageContext)) {
+                if (!myGame.game().isGameOver()) {
+                    myGame.game().endGame();
+                    gameService.updateGame(myGame);
+                    Set<Connection> existingConnections = connectionManager.getConnections(myGame.gameID());
+                    ServerMessage resignNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                            myAuth.username() + " has resigned.");
+                    String resignJson = new Gson().toJson(resignNotification);
+                    for (Connection connection : existingConnections) {
                         connection.wsContext().send(resignJson);
-
                     }
                 }
             }
