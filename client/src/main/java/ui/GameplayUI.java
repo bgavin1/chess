@@ -93,8 +93,11 @@ public class GameplayUI implements ServerMessageHandler {
         webSocketFacade.sendCommand(json);
     }
 
-    public void leave() {
-
+    public void leave() throws IOException {
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+        String json = new Gson().toJson(command);
+        webSocketFacade.sendCommand(json);
+        webSocketFacade.disconnect();
     }
 
     public void redraw() {
@@ -170,8 +173,10 @@ public class GameplayUI implements ServerMessageHandler {
         return new ChessPosition(row, col);
     }
 
-    public void resign() {
-
+    public void resign() throws IOException {
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+        String json = new Gson().toJson(command);
+        webSocketFacade.sendCommand(json);
     }
 
     public void highlightMoves() {
