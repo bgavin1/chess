@@ -144,10 +144,14 @@ public class WebSocketHandler {
             ServerMessage leaveNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
                     myAuth.username() + " has left the game.");
             String leaveJson = new Gson().toJson(leaveNotification);
+            Connection connectionToRemove = null;
             for (Connection connection : existingConnections) {
                 if (connection.username().equals(myAuth.username())) {
-                    connectionManager.removeConnection(connection);
+                    connectionToRemove = connection;
                 }
+            }
+            if (connectionToRemove != null) {
+                connectionManager.removeConnection(connectionToRemove);
             }
             for (Connection connection : existingConnections) {
                 connection.wsContext().send(leaveJson);
