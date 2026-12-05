@@ -1,19 +1,13 @@
 package ui;
 
-import chess.ChessBoard;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import com.google.gson.Gson;
 import jakarta.websocket.DeploymentException;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
-import chess.ChessGame;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
 
 import static java.lang.Character.getNumericValue;
 
@@ -107,23 +101,69 @@ public class GameplayUI implements ServerMessageHandler {
         drawBoard(currentGame.getBoard(), perspective);
     }
 
-    public void makeMove() {
+    public void makeMove() throws IOException {
         System.out.println("Which piece are you moving? (ex: 'e4'): ");
         String startPositionString = scanner.nextLine();
+        ChessPosition startPosition = convertToPosition(startPositionString);
+        System.out.println("Where are you moving to? (ex: 'f5'): ");
+        String endPositionString = scanner.nextLine();
+        ChessPosition endPosition = convertToPosition(endPositionString);
 
+        ChessPiece myPiece = currentGame.getBoard().getPiece(startPosition);
+        ChessGame.TeamColor myColor = myPiece.getTeamColor();
+        ChessPiece.PieceType promotionPiece = null;
+        boolean validInput = false;
+
+            if (myPiece.getPieceType() == ChessPiece.PieceType.PAWN &&
+                    myColor == ChessGame.TeamColor.WHITE &&
+                    endPosition.getRow() == 8) {
+
+                while (!validInput) {
+                    System.out.println("What piece would you like to promote your pawn to? (Type 'QUEEN', 'ROOK', 'BISHOP', or 'KNIGHT'): ");
+                    String promotionInput = scanner.nextLine().toUpperCase();
+                    if (promotionInput.equals("QUEEN") || promotionInput.equals("ROOK") || promotionInput.equals("BISHOP") || promotionInput.equals("KNIGHT")) {
+                        promotionPiece = ChessPiece.PieceType.valueOf(promotionInput);
+                        validInput = true;
+                    } else {
+                        System.out.println("Invalid piece type. Try again");
+                    }
+                }
+            } else if (myPiece.getPieceType() == ChessPiece.PieceType.PAWN &&
+                    myColor == ChessGame.TeamColor.BLACK &&
+                    endPosition.getRow() == 1) {
+
+                while (!validInput) {
+                    System.out.println("What piece would you like to promote your pawn to? (Type 'QUEEN', 'ROOK', 'BISHOP', or 'KNIGHT'): ");
+                    String promotionInput = scanner.nextLine().toUpperCase();
+                    if (promotionInput.equals("QUEEN") || promotionInput.equals("ROOK") || promotionInput.equals("BISHOP") || promotionInput.equals("KNIGHT")) {
+                        promotionPiece = ChessPiece.PieceType.valueOf(promotionInput);
+                        validInput = true;
+                    } else {
+                        System.out.println("Invalid piece type. Try again");
+                    }
+                }
+            }
+        ChessMove move = new ChessMove(startPosition, endPosition, promotionPiece);
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
+        String json = new Gson().toJson(command);
+        webSocketFacade.sendCommand(json);
     }
 
     public ChessPosition convertToPosition(String input) {
+        if (input.length() != 2) {
+            throw new IllegalArgumentException("Invalid chess position");
+        }
         Map<Character, Integer> alphabet = Map.of(
                 'a', 1, 'b', 2,
                 'c', 3, 'd', 4,
                 'e', 5, 'f', 6,
                 'g', 7, 'h', 8);
+        input = input.toLowerCase();
         Character letter = input.charAt(0);
         Integer col = getNumericValue(input.charAt(1));
         Integer row = alphabet.get(letter);
 
-        if (input.length() > 2 || col > 8 || col < 1 || row > 8 || row < 1) {
+        if (row == null || col > 8 || col < 1 || row > 8 || row < 1) {
             throw new IllegalArgumentException("Invalid chess position");
         }
 
