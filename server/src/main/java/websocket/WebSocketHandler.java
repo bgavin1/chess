@@ -160,7 +160,18 @@ public class WebSocketHandler {
 
 
         public void onClose (WsCloseContext closeContext){
+        Connection myConnection = connectionManager.searchAllConnections(closeContext);
+        if (myConnection != null) {
+            Set<Connection> existingConnections = connectionManager.getConnections(myConnection.gameID());
+            ServerMessage leaveNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                    myConnection.username() + " has disconnected.");
+            String leaveJson = new Gson().toJson(leaveNotification);
+            connectionManager.removeConnection(myConnection);
+            for (Connection connection : existingConnections) {
+                connection.wsContext().send(leaveJson);
 
+            }
+        }
         }
 
 
