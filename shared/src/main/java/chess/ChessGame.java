@@ -11,9 +11,19 @@ import java.util.*;
 public class ChessGame {
     TeamColor thisTurn = TeamColor.WHITE;
     ChessBoard myBoard = new ChessBoard();
+    private boolean gameOver = false;
 
     public ChessGame() {
         myBoard.resetBoard();
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public boolean endGame() {
+        gameOver = true;
+        return gameOver;
     }
 
     /**

@@ -62,29 +62,52 @@ public class WebSocketHandler {
                 AuthData myAuth = gameService.getAuthenticatedUser(command.getAuthToken());
                 GameData myGame = gameService.getGame(command.getGameID());
                 if (myAuth.username().equals(myGame.whiteUsername()) || myAuth.username().equals(myGame.blackUsername())) {
-                    ChessPiece myPiece = myGame.game().getBoard().getPiece(command.getMove().getStartPosition());
-                    myGame.game().makeMove(command.getMove());
-                    gameService.updateGame(myGame);
-                    Set<Connection> existingConnections = connectionManager.getConnections(myGame.gameID());
-                    ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, myGame.game());
-                    String json = new Gson().toJson(loadGameMessage);
-                    ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
-                            myAuth.username() + " has moved his " + myPiece.getPieceType()
-                                    + " from " + command.getMove().getStartPosition()
-                                    + " to " + command.getMove().getEndPosition());
-                    String notificationJson = new Gson().toJson(notification);
-                    for (Connection connection : existingConnections) {
-                        if (!connection.wsContext().equals(messageContext)) {
-                            connection.wsContext().send(notificationJson);
+                    if (myGame.game().isInCheckmate(myGame.game().getTeamTurn())
+                            || myGame.game().isInStalemate(myGame.game().getTeamTurn())
+                            || myGame.game().isGameOver()) {
+                        ServerMessage gameEndError = new ServerMessage(ServerMessage.ServerMessageType.ERROR, "ERROR: The game has ended. No more moves can be made.");
+                        String gameEndErrorJson = new Gson().toJson(gameEndError);
+                        messageContext.send(gameEndErrorJson);
+                    } else {
+                        ChessPiece myPiece = myGame.game().getBoard().getPiece(command.getMove().getStartPosition());
+                        myGame.game().makeMove(command.getMove());
+                        gameService.updateGame(myGame);
+                        Set<Connection> existingConnections = connectionManager.getConnections(myGame.gameID());
+                        ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, myGame.game());
+                        String json = new Gson().toJson(loadGameMessage);
+                        ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                                myAuth.username() + " has moved his " + myPiece.getPieceType()
+                                        + " from " + command.getMove().getStartPosition()
+                                        + " to " + command.getMove().getEndPosition());
+                        String notificationJson = new Gson().toJson(notification);
+                        for (Connection connection : existingConnections) {
+                            if (!connection.wsContext().equals(messageContext)) {
+                                connection.wsContext().send(notificationJson);
+                            }
+                            connection.wsContext().send(json);
                         }
-                        connection.wsContext().send(json);
-                    }
-                    if (myGame.game().isInCheckmate(myGame.game().getTeamTurn())) {
-
-                    } else if (myGame.game().isInCheck(myGame.game().getTeamTurn())) {
-
-                    } else if (myGame.game().isInStalemate(myGame.game().getTeamTurn())) {
-
+                        if (myGame.game().isInCheckmate(myGame.game().getTeamTurn())) {
+                            ServerMessage checkmateNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                                    myAuth.username() + " has won!");
+                            String checkmateJson = new Gson().toJson(checkmateNotification);
+                            for (Connection connection : existingConnections) {
+                                connection.wsContext().send(checkmateJson);
+                            }
+                        } else if (myGame.game().isInCheck(myGame.game().getTeamTurn())) {
+                            ServerMessage checkNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                                    myAuth.username() + " has the other player in check.");
+                            String checkJson = new Gson().toJson(checkNotification);
+                            for (Connection connection : existingConnections) {
+                                connection.wsContext().send(checkJson);
+                            }
+                        } else if (myGame.game().isInStalemate(myGame.game().getTeamTurn())) {
+                            ServerMessage stalemateNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                                    "The game has reached a stalemate");
+                            String stalemateJson = new Gson().toJson(stalemateNotification);
+                            for (Connection connection : existingConnections) {
+                                connection.wsContext().send(stalemateJson);
+                            }
+                        }
                     }
                 } else {
                     ServerMessage error = new ServerMessage(ServerMessage.ServerMessageType.ERROR, "Observers cannot make moves");
@@ -95,21 +118,51 @@ public class WebSocketHandler {
                 ServerMessage error = new ServerMessage(ServerMessage.ServerMessageType.ERROR, i.getMessage());
                 String errorJson = new Gson().toJson(error);
                 messageContext.send(errorJson);
-            }
-                catch (RuntimeException e) {
-                    ServerMessage error = new ServerMessage(ServerMessage.ServerMessageType.ERROR, e.getMessage());
-                    String errorJson = new Gson().toJson(error);
-                    messageContext.send(errorJson);
+            } catch (RuntimeException e) {
+                ServerMessage error = new ServerMessage(ServerMessage.ServerMessageType.ERROR, e.getMessage());
+                String errorJson = new Gson().toJson(error);
+                messageContext.send(errorJson);
             }
         } else if (command.getCommandType() == UserGameCommand.CommandType.LEAVE) {
+            AuthData myAuth = gameService.getAuthenticatedUser(command.getAuthToken());
+            GameData myGame = gameService.getGame(command.getGameID());
+            Set<Connection> existingConnections = connectionManager.getConnections(myGame.gameID());
+            ServerMessage leaveNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                    myAuth.username() + " has left the game.");
+            String leaveJson = new Gson().toJson(leaveNotification);
+            for (Connection connection : existingConnections) {
+                if (connection.username().equals(myAuth.username())) {
+                    connectionManager.removeConnection(connection);
+                }
+            }
+            for (Connection connection : existingConnections) {
+                connection.wsContext().send(leaveJson);
 
+            }
         } else if (command.getCommandType() == UserGameCommand.CommandType.RESIGN) {
+            AuthData myAuth = gameService.getAuthenticatedUser(command.getAuthToken());
+            GameData myGame = gameService.getGame(command.getGameID());
+            if (myAuth.username().equals(myGame.whiteUsername()) || myAuth.username().equals(myGame.blackUsername())) {
+                myGame.game().endGame();
+                gameService.updateGame(myGame);
+                Set<Connection> existingConnections = connectionManager.getConnections(myGame.gameID());
+                ServerMessage resignNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                        myAuth.username() + " has resigned.");
+                String resignJson = new Gson().toJson(resignNotification);
+                for (Connection connection : existingConnections) {
+                    if (!connection.wsContext().equals(messageContext)) {
+                        connection.wsContext().send(resignJson);
 
+                    }
+                }
+            }
         }
     }
 
-    public void onClose(WsCloseContext closeContext) {
 
-    }
+        public void onClose (WsCloseContext closeContext){
+
+        }
+
 
 }
