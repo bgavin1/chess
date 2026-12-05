@@ -35,13 +35,15 @@ public class GameplayUI implements ServerMessageHandler {
         switch (message.getServerMessageType()) {
             case LOAD_GAME:
             currentGame = message.getGame();
-            drawBoard(currentGame.getBoard(), perspective);
+            drawBoard(currentGame.getBoard(), perspective, List.of());
             break;
 
             case NOTIFICATION:
+                System.out.println(message.getMessage());
             break;
 
             case ERROR:
+                System.out.println(message.getErrorMessage());
             break;
 
         }
@@ -101,7 +103,7 @@ public class GameplayUI implements ServerMessageHandler {
     }
 
     public void redraw() {
-        drawBoard(currentGame.getBoard(), perspective);
+        drawBoard(currentGame.getBoard(), perspective, List.of());
     }
 
     public void makeMove() throws IOException {
@@ -163,10 +165,10 @@ public class GameplayUI implements ServerMessageHandler {
                 'g', 7, 'h', 8);
         input = input.toLowerCase();
         Character letter = input.charAt(0);
-        Integer col = getNumericValue(input.charAt(1));
-        Integer row = alphabet.get(letter);
+        Integer row = getNumericValue(input.charAt(1));
+        Integer col = alphabet.get(letter);
 
-        if (row == null || col > 8 || col < 1 || row > 8 || row < 1) {
+        if (col == null || col > 8 || col < 1 || row > 8 || row < 1) {
             throw new IllegalArgumentException("Invalid chess position");
         }
 
@@ -180,6 +182,20 @@ public class GameplayUI implements ServerMessageHandler {
     }
 
     public void highlightMoves() {
+            System.out.println("Which piece would you like to see the moves for? (ex: 'e4'): ");
+            String piece = scanner.nextLine();
+            ChessPosition myPosition = convertToPosition(piece);
+            Collection<ChessMove> myMoves = currentGame.validMoves(myPosition);
+            if (myMoves == null) {
+                System.out.println("Empty square chosen");
+                highlightMoves();
+                return;
+            }
+        List<ChessPosition> endMoves = new ArrayList<>();
+        for (ChessMove move : myMoves) {
+            endMoves.add(move.getEndPosition());
+        }
+        drawBoard(currentGame.getBoard(), perspective, endMoves);
 
     }
 
@@ -192,7 +208,7 @@ public class GameplayUI implements ServerMessageHandler {
         System.out.println();
     }
 
-    public void drawBoard(ChessBoard board, ChessGame.TeamColor perspective) {
+    public void drawBoard(ChessBoard board, ChessGame.TeamColor perspective, List<ChessPosition> highlightedPositions) {
         List<Character> columns = new ArrayList<>(List.of('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'));
         int rowStart;
         int rowEnd;
@@ -225,15 +241,24 @@ public class GameplayUI implements ServerMessageHandler {
         for (int row = rowStart;  rowChange * (row - rowEnd) <= 0; row += rowChange) {
             System.out.print(" " + row + " ");
             for (int col = colStart; colChange * (col - colEnd) <= 0; col += colChange) {
-
-                if ((row + col) % 2 == 0) {
-                    System.out.print("\u001B[43m");
-                } else {
-                    System.out.print("\u001B[47m");
-                }
                 ChessPosition myPosition = new ChessPosition(row, col);
                 ChessPiece myPiece = board.getPiece(myPosition);
                 String myPieceLetter = getPieceSymbol(myPiece);
+
+                if (highlightedPositions.contains(myPosition)) {
+                    if ((row + col) % 2 == 0) {
+                        System.out.print("\u001B[42m");
+                    } else {
+                        System.out.print("\u001B[102m");
+                    }
+                } else {
+                    if ((row + col) % 2 == 0) {
+                        System.out.print("\u001B[43m");
+                    } else {
+                        System.out.print("\u001B[47m");
+                    }
+                }
+
                 if (myPiece != null) {
                     if (myPiece.getTeamColor() == ChessGame.TeamColor.WHITE) {
                         System.out.print("\u001B[31m");
