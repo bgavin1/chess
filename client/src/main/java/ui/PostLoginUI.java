@@ -110,7 +110,7 @@ public class PostLoginUI {
         }
     }
 
-    public void playGame() throws DeploymentException, IOException {
+    public void playGame() {
         try {
             ListGamesResult result = listGames();
             System.out.println("What number is your game in the list? ");
@@ -136,6 +136,8 @@ public class PostLoginUI {
             gameplayUI.startGame();
         } catch (RuntimeException e) {
             System.out.println("Failure to join game: "+ e.getMessage());
+        } catch (DeploymentException | IOException e) {
+            System.out.println("WebSocket connection failed: " + e.getMessage());
         }
     }
 

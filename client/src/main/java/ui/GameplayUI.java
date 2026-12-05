@@ -51,38 +51,40 @@ public class GameplayUI implements ServerMessageHandler {
     }
 
     public void run() {
-        String choice = "";
-        while (!choice.equals("LEAVE")) {
-            System.out.println("Please enter a command:");
-            System.out.println("- Help");
-            System.out.println("- Leave");
-            System.out.println("- Redraw Chess Board: type 'Redraw");
-            System.out.println("- Make Move: type 'Move");
-            System.out.println("- Resign");
-            System.out.println("- Highlight Legal Moves: type 'Highlight");
-            choice = scanner.nextLine().toUpperCase();
-            if (choice.equals("LEAVE")) {
-                leave();
-            } else if (choice.equals("REDRAW")) {
-                redraw();
-            } else if (choice.equals("MOVE")) {
-                makeMove();
-            } else if (choice.equals("RESIGN")) {
-                resign();
-            } else if (choice.equals("HIGHLIGHT")) {
-                highlightMoves();
-            } else if (choice.equals("HELP")) {
-                help();
-            } else {
-                System.out.println("Invalid command. Try again");
+            String choice = "";
+            while (!choice.equals("LEAVE")) {
+                System.out.println("Please enter a command:");
+                System.out.println("- Help");
+                System.out.println("- Leave");
+                System.out.println("- Redraw Chess Board: type 'Redraw");
+                System.out.println("- Make Move: type 'Move");
+                System.out.println("- Resign");
+                System.out.println("- Highlight Legal Moves: type 'Highlight");
+                choice = scanner.nextLine().toUpperCase();
+                if (choice.equals("LEAVE")) {
+                    leave();
+                } else if (choice.equals("REDRAW")) {
+                    redraw();
+                } else if (choice.equals("MOVE")) {
+                    makeMove();
+                } else if (choice.equals("RESIGN")) {
+                    resign();
+                } else if (choice.equals("HIGHLIGHT")) {
+                    highlightMoves();
+                } else if (choice.equals("HELP")) {
+                    help();
+                } else {
+                    System.out.println("Invalid command. Try again");
+                }
             }
-        }
+
 
     }
 
     public void startGame() throws DeploymentException, IOException {
         connect();
         sendConnectCommand();
+        run();
     }
 
     public void connect() throws DeploymentException, IOException {
@@ -95,29 +97,34 @@ public class GameplayUI implements ServerMessageHandler {
         webSocketFacade.sendCommand(json);
     }
 
-    public void leave() throws IOException {
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
-        String json = new Gson().toJson(command);
-        webSocketFacade.sendCommand(json);
-        webSocketFacade.disconnect();
+    public void leave() {
+        try {
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+            String json = new Gson().toJson(command);
+            webSocketFacade.sendCommand(json);
+            webSocketFacade.disconnect();
+        } catch (IOException e) {
+            System.out.println("Leave failed: " + e.getMessage());
+        }
     }
 
     public void redraw() {
         drawBoard(currentGame.getBoard(), perspective, List.of());
     }
 
-    public void makeMove() throws IOException {
-        System.out.println("Which piece are you moving? (ex: 'e4'): ");
-        String startPositionString = scanner.nextLine();
-        ChessPosition startPosition = convertToPosition(startPositionString);
-        System.out.println("Where are you moving to? (ex: 'f5'): ");
-        String endPositionString = scanner.nextLine();
-        ChessPosition endPosition = convertToPosition(endPositionString);
+    public void makeMove() {
+        try {
+            System.out.println("Which piece are you moving? (ex: 'e4'): ");
+            String startPositionString = scanner.nextLine();
+            ChessPosition startPosition = convertToPosition(startPositionString);
+            System.out.println("Where are you moving to? (ex: 'f5'): ");
+            String endPositionString = scanner.nextLine();
+            ChessPosition endPosition = convertToPosition(endPositionString);
 
-        ChessPiece myPiece = currentGame.getBoard().getPiece(startPosition);
-        ChessGame.TeamColor myColor = myPiece.getTeamColor();
-        ChessPiece.PieceType promotionPiece = null;
-        boolean validInput = false;
+            ChessPiece myPiece = currentGame.getBoard().getPiece(startPosition);
+            ChessGame.TeamColor myColor = myPiece.getTeamColor();
+            ChessPiece.PieceType promotionPiece = null;
+            boolean validInput = false;
 
             if (myPiece.getPieceType() == ChessPiece.PieceType.PAWN &&
                     myColor == ChessGame.TeamColor.WHITE &&
@@ -148,10 +155,13 @@ public class GameplayUI implements ServerMessageHandler {
                     }
                 }
             }
-        ChessMove move = new ChessMove(startPosition, endPosition, promotionPiece);
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
-        String json = new Gson().toJson(command);
-        webSocketFacade.sendCommand(json);
+            ChessMove move = new ChessMove(startPosition, endPosition, promotionPiece);
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
+            String json = new Gson().toJson(command);
+            webSocketFacade.sendCommand(json);
+        } catch (IOException e) {
+            System.out.println("Leave failed: " + e.getMessage());
+        }
     }
 
     public ChessPosition convertToPosition(String input) {
@@ -175,10 +185,14 @@ public class GameplayUI implements ServerMessageHandler {
         return new ChessPosition(row, col);
     }
 
-    public void resign() throws IOException {
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
-        String json = new Gson().toJson(command);
-        webSocketFacade.sendCommand(json);
+    public void resign() {
+        try {
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+            String json = new Gson().toJson(command);
+            webSocketFacade.sendCommand(json);
+        } catch (IOException e) {
+            System.out.println("Leave failed: " + e.getMessage());
+        }
     }
 
     public void highlightMoves() {
