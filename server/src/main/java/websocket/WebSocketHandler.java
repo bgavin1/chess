@@ -144,6 +144,13 @@ public class WebSocketHandler {
             ServerMessage leaveNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
                     myAuth.username() + " has left the game.");
             String leaveJson = new Gson().toJson(leaveNotification);
+            if (myAuth.username().equals(myGame.whiteUsername())) {
+                GameData updatedGame = new GameData(myGame.gameID(), null, myGame.blackUsername(), myGame.gameName(), myGame.game());
+                gameService.updateGame(updatedGame);
+            } else if (myAuth.username().equals(myGame.blackUsername())) {
+                GameData updatedGame = new GameData(myGame.gameID(), myGame.whiteUsername(), null, myGame.gameName(), myGame.game());
+                gameService.updateGame(updatedGame);
+            }
             Connection connectionToRemove = null;
             for (Connection connection : existingConnections) {
                 if (connection.username().equals(myAuth.username())) {
@@ -155,7 +162,6 @@ public class WebSocketHandler {
             }
             for (Connection connection : existingConnections) {
                 connection.wsContext().send(leaveJson);
-
             }
         } else if (command.getCommandType() == UserGameCommand.CommandType.RESIGN) {
             AuthData myAuth = gameService.getAuthenticatedUser(command.getAuthToken());
