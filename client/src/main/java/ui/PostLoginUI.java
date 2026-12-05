@@ -132,7 +132,7 @@ public class PostLoginUI {
             serverFacade.playGame(playerColor, gameID, authToken);
             System.out.println("Game joined!");
             ChessGame.TeamColor color = ChessGame.TeamColor.valueOf(playerColor);
-            GameplayUI gameplayUI = new GameplayUI(color, authToken, gameID, "ws://localhost:8080/ws");
+            GameplayUI gameplayUI = new GameplayUI(color, authToken, gameID, "ws://localhost:8080/ws", scanner);
             gameplayUI.startGame();
         } catch (RuntimeException e) {
             System.out.println("Failure to join game: "+ e.getMessage());

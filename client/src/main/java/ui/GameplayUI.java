@@ -12,6 +12,10 @@ import chess.ChessGame;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
+
+import static java.lang.Character.getNumericValue;
 
 public class GameplayUI implements ServerMessageHandler {
 
@@ -20,12 +24,15 @@ public class GameplayUI implements ServerMessageHandler {
     private WebSocketFacade webSocketFacade;
     private String authToken;
     private Integer gameID;
+    private final Scanner scanner;
 
-    public GameplayUI(ChessGame.TeamColor perspective, String authToken, Integer gameID, String serverUrl) {
+    public GameplayUI(ChessGame.TeamColor perspective, String authToken, Integer gameID, String serverUrl, Scanner scanner) {
         this.perspective = perspective;
         this.webSocketFacade = new WebSocketFacade(serverUrl, this);
         this.authToken = authToken;
         this.gameID = gameID;
+        this.scanner = scanner;
+
     }
 
 
@@ -47,6 +54,36 @@ public class GameplayUI implements ServerMessageHandler {
 
     }
 
+    public void run() {
+        String choice = "";
+        while (!choice.equals("LEAVE")) {
+            System.out.println("Please enter a command:");
+            System.out.println("- Help");
+            System.out.println("- Leave");
+            System.out.println("- Redraw Chess Board: type 'Redraw");
+            System.out.println("- Make Move: type 'Move");
+            System.out.println("- Resign");
+            System.out.println("- Highlight Legal Moves: type 'Highlight");
+            choice = scanner.nextLine().toUpperCase();
+            if (choice.equals("LEAVE")) {
+                leave();
+            } else if (choice.equals("REDRAW")) {
+                redraw();
+            } else if (choice.equals("MOVE")) {
+                makeMove();
+            } else if (choice.equals("RESIGN")) {
+                resign();
+            } else if (choice.equals("HIGHLIGHT")) {
+                highlightMoves();
+            } else if (choice.equals("HELP")) {
+                help();
+            } else {
+                System.out.println("Invalid command. Try again");
+            }
+        }
+
+    }
+
     public void startGame() throws DeploymentException, IOException {
         connect();
         sendConnectCommand();
@@ -60,6 +97,54 @@ public class GameplayUI implements ServerMessageHandler {
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
         String json = new Gson().toJson(command);
         webSocketFacade.sendCommand(json);
+    }
+
+    public void leave() {
+
+    }
+
+    public void redraw() {
+        drawBoard(currentGame.getBoard(), perspective);
+    }
+
+    public void makeMove() {
+        System.out.println("Which piece are you moving? (ex: 'e4'): ");
+        String startPositionString = scanner.nextLine();
+
+    }
+
+    public ChessPosition convertToPosition(String input) {
+        Map<Character, Integer> alphabet = Map.of(
+                'a', 1, 'b', 2,
+                'c', 3, 'd', 4,
+                'e', 5, 'f', 6,
+                'g', 7, 'h', 8);
+        Character letter = input.charAt(0);
+        Integer col = getNumericValue(input.charAt(1));
+        Integer row = alphabet.get(letter);
+
+        if (input.length() > 2 || col > 8 || col < 1 || row > 8 || row < 1) {
+            throw new IllegalArgumentException("Invalid chess position");
+        }
+
+        return new ChessPosition(row, col);
+    }
+
+    public void resign() {
+
+    }
+
+    public void highlightMoves() {
+
+    }
+
+    public void help() {
+        System.out.println("Leave: removes you from the game");
+        System.out.println("Redraw: redraws the board in its current state");
+        System.out.println("Make Move: Moves one of your pieces to a legal spot");
+        System.out.println("Resign: If you think you cannot win, this ends the game");
+        System.out.println("Highlight Legal Moves: Shows you all legal moves available to a certain piece");
+        System.out.println();
     }
 
     public void drawBoard(ChessBoard board, ChessGame.TeamColor perspective) {
