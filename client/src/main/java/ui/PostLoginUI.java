@@ -3,12 +3,14 @@ package ui;
 import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
+import jakarta.websocket.DeploymentException;
 import model.CreateGameResult;
 import model.GameResultData;
 import model.ListGamesResult;
 import model.LoginResult;
 import chess.ChessBoard;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -108,9 +110,8 @@ public class PostLoginUI {
         }
     }
 
-    public void playGame() {
+    public void playGame() throws DeploymentException, IOException {
         try {
-            ChessGame game = new ChessGame();
             ListGamesResult result = listGames();
             System.out.println("What number is your game in the list? ");
             int number;
@@ -130,7 +131,9 @@ public class PostLoginUI {
 
             serverFacade.playGame(playerColor, gameID, authToken);
             System.out.println("Game joined!");
-            drawBoard(game.getBoard(), ChessGame.TeamColor.valueOf(playerColor));
+            ChessGame.TeamColor color = ChessGame.TeamColor.valueOf(playerColor);
+            GameplayUI gameplayUI = new GameplayUI(color, authToken, gameID, "ws://localhost:8080/ws");
+            gameplayUI.startGame();
         } catch (RuntimeException e) {
             System.out.println("Failure to join game: "+ e.getMessage());
         }

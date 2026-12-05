@@ -11,13 +11,16 @@ import org.glassfish.tyrus.client.ClientManager;
 public class WebSocketFacade {
     private Session session;
     private final String serverUrl;
+    private final ServerMessageHandler messageHandler;
 
-    public WebSocketFacade(String serverUrl) {
+
+    public WebSocketFacade(String serverUrl, ServerMessageHandler messageHandler) {
         this.serverUrl = serverUrl;
+        this.messageHandler = messageHandler;
     }
 
     public void connect() throws DeploymentException, IOException {
-        WebSocketClientEndpoint wsClientEndpoint = new WebSocketClientEndpoint();
+        WebSocketClientEndpoint wsClientEndpoint = new WebSocketClientEndpoint(messageHandler);
         ClientManager client = ClientManager.createClient();
         session = client.connectToServer(
                 wsClientEndpoint,
