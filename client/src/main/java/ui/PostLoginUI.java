@@ -169,17 +169,17 @@ public class PostLoginUI {
             rowStart = 8;
             rowEnd = 1;
             rowChange = -1;
-            colStart = 8;
-            colEnd = 1;
-            colChange = -1;
+            colStart = 1;
+            colEnd = 8;
+            colChange = 1;
         } else {
             columns = columns.reversed();
             rowStart = 1;
             rowEnd = 8;
             rowChange = 1;
-            colStart = 1;
-            colEnd = 8;
-            colChange = 1;
+            colStart = 8;
+            colEnd = 1;
+            colChange = -1;
         }
         System.out.print("   ");
         for (char item : columns) {
