@@ -81,7 +81,7 @@ public class BoardPrinter {
         System.out.println();
     }
 
-    public String getPieceSymbol(ChessPiece piece) {
+    public static String getPieceSymbol(ChessPiece piece) {
         if (piece == null) {
             return " ";
         } else if (piece.getPieceType() == ChessPiece.PieceType.KING) {
