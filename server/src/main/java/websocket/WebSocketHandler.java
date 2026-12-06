@@ -53,7 +53,8 @@ public class WebSocketHandler {
             } else {
                 role = "an observer.";
             }
-            ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, myAuth.username() + " has joined the game as " + role);
+            ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                    myAuth.username() + " has joined the game as " + role);
             String notificationJson = new Gson().toJson(notification);
             for (Connection connection : existingConnections) {
                 connection.wsContext().send(notificationJson);
@@ -111,7 +112,8 @@ public class WebSocketHandler {
             if (myGame.game().isInCheckmate(myGame.game().getTeamTurn())
                     || myGame.game().isInStalemate(myGame.game().getTeamTurn())
                     || myGame.game().isGameOver()) {
-                ServerMessage gameEndError = new ServerMessage(ServerMessage.ServerMessageType.ERROR, "ERROR: The game has ended. No more moves can be made.");
+                ServerMessage gameEndError = new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                        "ERROR: The game has ended. No more moves can be made.");
                 String gameEndErrorJson = new Gson().toJson(gameEndError);
                 messageContext.send(gameEndErrorJson);
             } else {

@@ -134,7 +134,10 @@ public class GameplayUI implements ServerMessageHandler {
                 while (!validInput) {
                     System.out.println("What piece would you like to promote your pawn to? (Type 'QUEEN', 'ROOK', 'BISHOP', or 'KNIGHT'): ");
                     String promotionInput = scanner.nextLine().toUpperCase();
-                    if (promotionInput.equals("QUEEN") || promotionInput.equals("ROOK") || promotionInput.equals("BISHOP") || promotionInput.equals("KNIGHT")) {
+                    if (promotionInput.equals("QUEEN") ||
+                            promotionInput.equals("ROOK") ||
+                            promotionInput.equals("BISHOP") ||
+                            promotionInput.equals("KNIGHT")) {
                         promotionPiece = ChessPiece.PieceType.valueOf(promotionInput);
                         validInput = true;
                     } else {
