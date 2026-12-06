@@ -28,11 +28,7 @@ public class WebSocketClientEndpoint {
         System.out.println("Message from server: " + newMessage.getServerMessageType());
     }
 
-    @OnError
-    public void onError(Session session, Throwable error) {
-        System.out.println("WebSocket error: " + error.getMessage());
-        error.printStackTrace();
-    }
+
 
     @OnClose
     public void onClose(Session session, CloseReason reason) {
