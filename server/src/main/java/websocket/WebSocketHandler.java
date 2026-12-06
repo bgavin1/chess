@@ -130,7 +130,19 @@ public class WebSocketHandler {
                             }
                         }
                     }
+                } else {
+                    ServerMessage error = new ServerMessage(
+                            ServerMessage.ServerMessageType.ERROR,
+                            "It is not your turn.");
+                    String errorJson = new Gson().toJson(error);
+                    messageContext.send(errorJson);
                 }
+            } else {
+                ServerMessage error = new ServerMessage(
+                        ServerMessage.ServerMessageType.ERROR,
+                        "Observers cannot make moves.");
+                String errorJson = new Gson().toJson(error);
+                messageContext.send(errorJson);
             }
         } catch (InvalidMoveException e) {
         ServerMessage error = new ServerMessage(
