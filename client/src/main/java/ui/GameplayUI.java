@@ -56,10 +56,10 @@ public class GameplayUI implements ServerMessageHandler {
                 System.out.println("Please enter a command:");
                 System.out.println("- Help");
                 System.out.println("- Leave");
-                System.out.println("- Redraw Chess Board: type 'Redraw");
-                System.out.println("- Make Move: type 'Move");
+                System.out.println("- Redraw Chess Board: type 'Redraw'");
+                System.out.println("- Make Move: type 'Move'");
                 System.out.println("- Resign");
-                System.out.println("- Highlight Legal Moves: type 'Highlight");
+                System.out.println("- Highlight Legal Moves: type 'Highlight'");
                 choice = scanner.nextLine().toUpperCase();
                 if (choice.equals("LEAVE")) {
                     leave();
@@ -161,6 +161,8 @@ public class GameplayUI implements ServerMessageHandler {
             webSocketFacade.sendCommand(json);
         } catch (IOException e) {
             System.out.println("Leave failed: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 
@@ -196,6 +198,7 @@ public class GameplayUI implements ServerMessageHandler {
     }
 
     public void highlightMoves() {
+        try {
             System.out.println("Which piece would you like to see the moves for? (ex: 'e4'): ");
             String piece = scanner.nextLine();
             ChessPosition myPosition = convertToPosition(piece);
@@ -205,12 +208,14 @@ public class GameplayUI implements ServerMessageHandler {
                 highlightMoves();
                 return;
             }
-        List<ChessPosition> endMoves = new ArrayList<>();
-        for (ChessMove move : myMoves) {
-            endMoves.add(move.getEndPosition());
+            List<ChessPosition> endMoves = new ArrayList<>();
+            for (ChessMove move : myMoves) {
+                endMoves.add(move.getEndPosition());
+            }
+            drawBoard(currentGame.getBoard(), perspective, endMoves);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
-        drawBoard(currentGame.getBoard(), perspective, endMoves);
-
     }
 
     public void help() {
@@ -267,9 +272,9 @@ public class GameplayUI implements ServerMessageHandler {
                     }
                 } else {
                     if ((row + col) % 2 == 0) {
-                        System.out.print("\u001B[43m");
-                    } else {
                         System.out.print("\u001B[47m");
+                    } else {
+                        System.out.print("\u001B[43m");
                     }
                 }
 

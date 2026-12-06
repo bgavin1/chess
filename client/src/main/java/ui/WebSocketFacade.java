@@ -12,6 +12,7 @@ public class WebSocketFacade {
     private Session session;
     private final String serverUrl;
     private final ServerMessageHandler messageHandler;
+    private ClientManager client;
 
 
     public WebSocketFacade(String serverUrl, ServerMessageHandler messageHandler) {
@@ -21,7 +22,7 @@ public class WebSocketFacade {
 
     public void connect() throws DeploymentException, IOException {
         WebSocketClientEndpoint wsClientEndpoint = new WebSocketClientEndpoint(messageHandler);
-        ClientManager client = ClientManager.createClient();
+        client = ClientManager.createClient();
         session = client.connectToServer(
                 wsClientEndpoint,
                 URI.create(serverUrl)

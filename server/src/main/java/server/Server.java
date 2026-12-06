@@ -17,6 +17,7 @@ import websocket.ConnectionManager;
 import websocket.WebSocketHandler;
 
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.Map;
 
 public class Server {
@@ -37,7 +38,13 @@ public class Server {
         } catch (DataAccessException | SQLException e) {
             throw new RuntimeException("Failed to initialize database", e);
         }
-        javalin = Javalin.create(config -> config.staticFiles.add("web"));
+        javalin = Javalin.create(config -> {
+            config.staticFiles.add("web");
+
+            config.jetty.modifyWebSocketServletFactory(factory ->
+                    factory.setIdleTimeout(Duration.ofMinutes(10))
+            );
+        });
         userService = new UserService(mySqlUserDAO, mySqlAuthDAO);
         gameService = new GameService(mySqlGameDAO, mySqlAuthDAO);
         connectionManager = new ConnectionManager();

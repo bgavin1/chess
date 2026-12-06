@@ -135,7 +135,7 @@ public class PostLoginUI {
             GameplayUI gameplayUI = new GameplayUI(color, authToken, gameID, "ws://localhost:8080/ws", scanner);
             gameplayUI.startGame();
         } catch (RuntimeException e) {
-            System.out.println("Failure to join game: "+ e.getMessage());
+            System.out.println(e.getMessage());
         } catch (DeploymentException | IOException e) {
             System.out.println("WebSocket connection failed: " + e.getMessage());
         }
@@ -196,9 +196,9 @@ public class PostLoginUI {
             for (int col = colStart; colChange * (col - colEnd) <= 0; col += colChange) {
 
                 if ((row + col) % 2 == 0) {
-                    System.out.print("\u001B[43m");
-                } else {
                     System.out.print("\u001B[47m");
+                } else {
+                    System.out.print("\u001B[43m");
                 }
                 ChessPosition myPosition = new ChessPosition(row, col);
                 ChessPiece myPiece = board.getPiece(myPosition);
