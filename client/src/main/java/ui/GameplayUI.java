@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.*;
 
 import static java.lang.Character.getNumericValue;
+import static ui.BoardPrinter.drawBoard;
 
 public class GameplayUI implements ServerMessageHandler {
 
@@ -109,7 +110,7 @@ public class GameplayUI implements ServerMessageHandler {
     }
 
     public void redraw() {
-        drawBoard(currentGame.getBoard(), perspective, List.of());
+        BoardPrinter.drawBoard(currentGame.getBoard(), perspective, List.of());
     }
 
     public void makeMove() {
@@ -127,22 +128,8 @@ public class GameplayUI implements ServerMessageHandler {
             boolean validInput = false;
 
             if (myPiece.getPieceType() == ChessPiece.PieceType.PAWN &&
-                    myColor == ChessGame.TeamColor.WHITE &&
-                    endPosition.getRow() == 8) {
-
-                while (!validInput) {
-                    System.out.println("What piece would you like to promote your pawn to? (Type 'QUEEN', 'ROOK', 'BISHOP', or 'KNIGHT'): ");
-                    String promotionInput = scanner.nextLine().toUpperCase();
-                    if (promotionInput.equals("QUEEN") || promotionInput.equals("ROOK") || promotionInput.equals("BISHOP") || promotionInput.equals("KNIGHT")) {
-                        promotionPiece = ChessPiece.PieceType.valueOf(promotionInput);
-                        validInput = true;
-                    } else {
-                        System.out.println("Invalid piece type. Try again");
-                    }
-                }
-            } else if (myPiece.getPieceType() == ChessPiece.PieceType.PAWN &&
-                    myColor == ChessGame.TeamColor.BLACK &&
-                    endPosition.getRow() == 1) {
+                    ((myColor == ChessGame.TeamColor.WHITE && endPosition.getRow() == 8) ||
+                            (myColor == ChessGame.TeamColor.BLACK && endPosition.getRow() == 1))) {
 
                 while (!validInput) {
                     System.out.println("What piece would you like to promote your pawn to? (Type 'QUEEN', 'ROOK', 'BISHOP', or 'KNIGHT'): ");
@@ -227,93 +214,6 @@ public class GameplayUI implements ServerMessageHandler {
         System.out.println();
     }
 
-    public void drawBoard(ChessBoard board, ChessGame.TeamColor perspective, List<ChessPosition> highlightedPositions) {
-        List<Character> columns = new ArrayList<>(List.of('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'));
-        int rowStart;
-        int rowEnd;
-        int rowChange;
-        int colStart;
-        int colEnd;
-        int colChange;
 
-        if (perspective == ChessGame.TeamColor.WHITE) {
-            rowStart = 8;
-            rowEnd = 1;
-            rowChange = -1;
-            colStart = 1;
-            colEnd = 8;
-            colChange = 1;
-        } else {
-            columns = columns.reversed();
-            rowStart = 1;
-            rowEnd = 8;
-            rowChange = 1;
-            colStart = 8;
-            colEnd = 1;
-            colChange = -1;
-        }
-        System.out.print("   ");
-        for (char item : columns) {
-            System.out.print(" " + item + " ");
-        }
-        System.out.println();
-        for (int row = rowStart;  rowChange * (row - rowEnd) <= 0; row += rowChange) {
-            System.out.print(" " + row + " ");
-            for (int col = colStart; colChange * (col - colEnd) <= 0; col += colChange) {
-                ChessPosition myPosition = new ChessPosition(row, col);
-                ChessPiece myPiece = board.getPiece(myPosition);
-                String myPieceLetter = getPieceSymbol(myPiece);
-
-                if (highlightedPositions.contains(myPosition)) {
-                    if ((row + col) % 2 == 0) {
-                        System.out.print("\u001B[42m");
-                    } else {
-                        System.out.print("\u001B[102m");
-                    }
-                } else {
-                    if ((row + col) % 2 == 0) {
-                        System.out.print("\u001B[47m");
-                    } else {
-                        System.out.print("\u001B[43m");
-                    }
-                }
-
-                if (myPiece != null) {
-                    if (myPiece.getTeamColor() == ChessGame.TeamColor.WHITE) {
-                        System.out.print("\u001B[31m");
-                    } else {
-                        System.out.print("\u001B[34m");
-                    }
-                }
-                System.out.print(" " + myPieceLetter + " ");
-                System.out.print("\u001B[0m");
-            }
-            System.out.print(" " + row + " ");
-            System.out.println();
-        }
-        System.out.print("   ");
-        for (char item : columns) {
-            System.out.print(" " + item + " ");
-        }
-        System.out.println();
-    }
-
-    public String getPieceSymbol(ChessPiece piece) {
-        if (piece == null) {
-            return " ";
-        } else if (piece.getPieceType() == ChessPiece.PieceType.KING) {
-            return "K";
-        } else if (piece.getPieceType() == ChessPiece.PieceType.QUEEN) {
-            return "Q";
-        } else if (piece.getPieceType() == ChessPiece.PieceType.BISHOP) {
-            return "B";
-        } else if (piece.getPieceType() == ChessPiece.PieceType.KNIGHT) {
-            return "N";
-        } else if (piece.getPieceType() == ChessPiece.PieceType.ROOK) {
-            return "R";
-        } else {
-            return "P";
-        }
-    }
 
 }
