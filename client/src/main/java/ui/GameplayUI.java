@@ -179,9 +179,18 @@ public class GameplayUI implements ServerMessageHandler {
 
     public void resign() {
         try {
-            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
-            String json = new Gson().toJson(command);
-            webSocketFacade.sendCommand(json);
+            System.out.println("Are you sure you want to resign? (Type 'yes' or 'no')");
+            String response = scanner.nextLine();
+            if (response.equals("yes")) {
+                UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+                String json = new Gson().toJson(command);
+                webSocketFacade.sendCommand(json);
+            } else if (response.equals("no")){
+                return;
+            } else {
+                System.out.println("Invalid response");
+                resign();
+            }
         } catch (IOException e) {
             System.out.println("Leave failed: " + e.getMessage());
         }
