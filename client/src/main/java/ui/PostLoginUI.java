@@ -153,10 +153,17 @@ public class PostLoginUI {
 
             serverFacade.observeGame(gameID);
             System.out.println("Game selected: " + games.get(number - 1).gameName());
-            BoardPrinter.drawBoard(game.getBoard(), ChessGame.TeamColor.WHITE, List.of());
-
+            GameplayUI gameplayUI = new GameplayUI(ChessGame.TeamColor.WHITE, authToken, gameID,
+                    "ws://localhost:8080/ws", scanner);
+            gameplayUI.startGame();
         } catch (RuntimeException e) {
             System.out.println("Failure to observe game: invalid list number chosen");
+
+        } catch (DeploymentException f) {
+            System.out.println("Deployment Exception");
+
+        } catch (IOException f) {
+            System.out.println("IO Exception");
 
         }
     }

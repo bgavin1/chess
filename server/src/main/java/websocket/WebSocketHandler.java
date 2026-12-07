@@ -65,6 +65,8 @@ public class WebSocketHandler {
             }
             Connection connection = new Connection(messageContext, myAuth.username(), myGame.gameID());
             connectionManager.addConnection(connection);
+            System.out.println("Connections for game: " +
+                    connectionManager.getConnections(myGame.gameID()).size());
             ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, myGame.game());
             String json = new Gson().toJson(loadGameMessage);
             connection.wsContext().send(json);
