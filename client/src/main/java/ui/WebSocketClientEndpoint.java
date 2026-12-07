@@ -25,7 +25,6 @@ public class WebSocketClientEndpoint {
     public void onMessage(String jsonString) {
         ServerMessage newMessage = gson.fromJson(jsonString, ServerMessage.class);
         messageHandler.onServerMessage(newMessage);
-        System.out.println("Message from server: " + newMessage.getServerMessageType());
     }
 
 
