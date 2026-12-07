@@ -2,6 +2,7 @@ package websocket;
 
 import chess.ChessGame;
 import chess.ChessPiece;
+import chess.ChessPosition;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsConnectContext;
@@ -13,7 +14,10 @@ import service.GameService;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
+import java.util.Map;
 import java.util.Set;
+
+import static java.lang.Character.getNumericValue;
 
 public class WebSocketHandler {
     private final GameService gameService;
@@ -125,8 +129,8 @@ public class WebSocketHandler {
                 String json = new Gson().toJson(loadGameMessage);
                 ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
                         myAuth.username() + " has moved his " + myPiece.getPieceType()
-                                + " from " + command.getMove().getStartPosition()
-                                + " to " + command.getMove().getEndPosition());
+                                + " from " + chessPositionToString(command.getMove().getStartPosition())
+                                + " to " + chessPositionToString(command.getMove().getEndPosition()));
                 String notificationJson = new Gson().toJson(notification);
                 for (Connection connection : existingConnections) {
                     if (!connection.wsContext().equals(messageContext)) {
@@ -164,6 +168,19 @@ public class WebSocketHandler {
             String errorJson = new Gson().toJson(error);
             messageContext.send(errorJson);
         }
+    }
+
+    public String chessPositionToString(ChessPosition position) {
+        String row = String.valueOf(position.getRow());
+        Integer col = position.getColumn();
+        Map<Integer, Character> alphabet = Map.of(
+                1, 'a', 2, 'b',
+                3, 'c', 4, 'd',
+                5, 'e', 6, 'f',
+                7, 'g', 8, 'h');
+        Character letterCol = alphabet.get(col);
+
+        return letterCol + row;
     }
 
 
